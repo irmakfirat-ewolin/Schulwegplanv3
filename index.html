@@ -1162,6 +1162,9 @@
     cursor:pointer;
   }
   .slot-cashier-btn:disabled{ opacity:.5; cursor:default; }
+  .slot-convert-all-btn{ font-size:16px; padding:12px 10px; }
+  .slot-convert-quick{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:8px; }
+  .slot-convert-quick-btn{ min-width:58px; font-weight:800; }
   .slot-cashier-btn-gold{ background:linear-gradient(135deg,#1b6b3a,#2fa85a) !important; color:#fff !important; }
   .slot-cashier-confirm{ color:var(--teal); font-weight:700; text-align:center; margin-top:8px; }
   .slot-payout-header{ font-weight:700; color:var(--ink-soft); font-size:12px; }
@@ -3264,6 +3267,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<div id="appVersionFooter" style="text-align:center;font-size:11.5px;color:var(--ink-soft);opacity:.75;padding:18px 0 28px;">Schulwegplan v4 · Version 2026-12-04-a</div>
 <script>
 // ---- Firebase-Anbindung: ersetzt Claudes Speicher, funktioniert ohne Konto für die Nutzer ----
 const firebaseConfig = {
@@ -7480,10 +7484,22 @@ function renderGameArea(){
           <button type="button" class="slot-cashier-btn" id="slotConvertBtn" ${coins < SLOT_COINS_PER_COUPON ? "disabled" : ""}>
             💱 ${SLOT_COINS_PER_COUPON} ${t("slotCoinsShort")} → 1 ${t("slotCouponsLabel")}
           </button>
+          ${(()=>{
+            const maxN = Math.floor(coins / SLOT_COINS_PER_COUPON);
+            if(maxN < 2) return "";
+            const quick = [5,10,25,50,100].filter(q=>q < maxN);
+            return `
+              <button type="button" class="slot-cashier-btn slot-cashier-btn-gold slot-convert-all-btn" id="slotConvertAllBtn" style="margin-top:8px;">
+                💱 ${t("slotConvertAllBtn")} (${maxN} 🎫 · ${maxN*SLOT_COINS_PER_COUPON} 🪙)
+              </button>
+              ${quick.length ? `<div class="slot-convert-quick">${quick.map(q=>`<button type="button" class="chip slot-convert-quick-btn" data-n="${q}">×${q}</button>`).join("")}</div>` : ""}
+            `;
+          })()}
           <p class="participant-hint" style="margin-top:6px;">${t("slotConvertHint")}</p>
           <button type="button" class="admin-unlock-link" id="slotConvertBackBtn" ${coupons<=0 ? "disabled" : ""} style="display:block;margin:4px auto;font-size:11.5px;">
             ↩️ ${t("slotConvertBackBtn")}
           </button>
+          ${coupons>=2 ? `<button type="button" class="admin-unlock-link" id="slotConvertBackAllBtn" style="display:block;margin:2px auto;font-size:11.5px;">↩️ ${t("slotConvertBackAllBtn")} (${coupons})</button>` : ""}
           <button type="button" class="slot-cashier-btn slot-cashier-btn-gold" id="slotCashierBtn" ${coupons<=0 ? "disabled" : ""} style="margin-top:10px;">
             🏦 ${t("slotGoToCashierBtn")} (${coupons} 🎫)
           </button>
@@ -7540,9 +7556,14 @@ function renderGameArea(){
   const cashierToggle = document.getElementById("slotCashierToggle");
   if(cashierToggle) cashierToggle.onclick = ()=>{ slotCashierOpen = !slotCashierOpen; slotCashierMsg = ""; renderGameArea(); };
   const convertBtn = document.getElementById("slotConvertBtn");
-  if(convertBtn) convertBtn.onclick = convertCoinsToCoupon;
+  if(convertBtn) convertBtn.onclick = ()=>convertCoinsToCoupon(1);
+  const convertAllBtn = document.getElementById("slotConvertAllBtn");
+  if(convertAllBtn) convertAllBtn.onclick = ()=>convertCoinsToCoupon("all");
+  document.querySelectorAll(".slot-convert-quick-btn").forEach(b=>{ b.onclick = ()=>convertCoinsToCoupon(Number(b.dataset.n)); });
   const convertBackBtn = document.getElementById("slotConvertBackBtn");
-  if(convertBackBtn) convertBackBtn.onclick = convertCouponBackToCoins;
+  if(convertBackBtn) convertBackBtn.onclick = ()=>convertCouponBackToCoins(1);
+  const convertBackAllBtn = document.getElementById("slotConvertBackAllBtn");
+  if(convertBackAllBtn) convertBackAllBtn.onclick = ()=>convertCouponBackToCoins("all");
   const cashierBtn = document.getElementById("slotCashierBtn");
   if(cashierBtn) cashierBtn.onclick = goToCashier;
 }
@@ -8138,15 +8159,24 @@ const SLOT_REDEMPTIONS_KEY = "slot_redemptions"; // ein Kindfeld pro Einlösung 
 // Schritt 1: Jetons in Kupons umwandeln — landet sofort im eigenen Kupon-Stand, ABER der Admin
 // erfährt davon noch nichts und es wird noch nichts "eingelöst". Das passiert erst in Schritt 2
 // (goToCashier). So sind "umwandeln" und "zur Kasse bringen" zwei bewusst getrennte Schritte.
-async function convertCoinsToCoupon(){
+// count: Anzahl Kupons (Zahl) oder "all" = so viele wie mit den vorhandenen Jetons möglich. Rest-Jetons
+// (weniger als 200) bleiben übrig. Eine einzige Bestätigung und ein einziger Speichervorgang —
+// so muss man bei vielen Jetons nicht 100x einzeln klicken.
+async function convertCoinsToCoupon(count){
   const name = slotMachinePlayer;
   if(!name) return;
   const coins = slotMachineCoins[name]||0;
-  if(coins < SLOT_COINS_PER_COUPON) return;
-  if(!confirm(t("slotConvertConfirmPrompt").replace("{n}", SLOT_COINS_PER_COUPON))) return;
-  const newCoins = coins - SLOT_COINS_PER_COUPON;
-  const newCoupons = (slotMachineCoupons[name]||0) + 1;
-  const newLifetimeCoupons = (slotMachineLifetimeCoupons[name]||0) + 1; // zählt lebenslang, sinkt nie
+  const maxN = Math.floor(coins / SLOT_COINS_PER_COUPON);
+  const n = (count==="all") ? maxN : Math.min(Math.max(1, Number(count)||1), maxN);
+  if(n < 1) return;
+  const cost = n * SLOT_COINS_PER_COUPON;
+  const prompt = n===1
+    ? t("slotConvertConfirmPrompt").replace("{n}", SLOT_COINS_PER_COUPON)
+    : t("slotConvertManyPrompt").replace("{n}", n).replace("{c}", cost).replace("{r}", coins - cost);
+  if(!confirm(prompt)) return;
+  const newCoins = coins - cost;
+  const newCoupons = (slotMachineCoupons[name]||0) + n;
+  const newLifetimeCoupons = (slotMachineLifetimeCoupons[name]||0) + n; // zählt lebenslang, sinkt nie
   slotMachineCoins[name] = newCoins;
   slotMachineCoupons[name] = newCoupons;
   slotMachineLifetimeCoupons[name] = newLifetimeCoupons;
@@ -8156,7 +8186,7 @@ async function convertCoinsToCoupon(){
       lifetimeCoins:slotMachineLifetimeCoins[name]||0, lifetimeCoupons:newLifetimeCoupons
     });
   }catch(e){}
-  slotCashierMsg = t("slotConvertConfirm");
+  slotCashierMsg = n===1 ? t("slotConvertConfirm") : t("slotConvertManyConfirm").replace("{n}", n);
   renderGameArea();
 }
 // Schritt 2: Alle aktuell vorhandenen Kupons zur Kasse bringen — ERST hier wird der Admin
@@ -8165,14 +8195,16 @@ async function convertCoinsToCoupon(){
 // Rückumwandlung: noch nicht zur Kasse gebrachte Kupons wieder zurück in Jetons — nur möglich,
 // solange sie noch nicht an die Kasse gegangen sind (danach gehört die Entscheidung dem Admin).
 // Die lebenslange Kupon-Bestenliste bleibt davon unberührt (sinkt nie).
-async function convertCouponBackToCoins(){
+async function convertCouponBackToCoins(count){
   const name = slotMachinePlayer;
   if(!name) return;
   const coupons = slotMachineCoupons[name]||0;
   if(coupons<=0) return;
-  if(!confirm(t("slotConvertBackConfirmPrompt"))) return;
-  const newCoupons = coupons - 1;
-  const newCoins = (slotMachineCoins[name]||0) + SLOT_COINS_PER_COUPON;
+  const n = (count==="all") ? coupons : Math.min(Math.max(1, Number(count)||1), coupons);
+  const prompt = n===1 ? t("slotConvertBackConfirmPrompt") : t("slotConvertBackManyPrompt").replace("{n}", n).replace("{c}", n*SLOT_COINS_PER_COUPON);
+  if(!confirm(prompt)) return;
+  const newCoupons = coupons - n;
+  const newCoins = (slotMachineCoins[name]||0) + n*SLOT_COINS_PER_COUPON;
   slotMachineCoupons[name] = newCoupons;
   slotMachineCoins[name] = newCoins;
   try{
@@ -8199,12 +8231,12 @@ async function goToCashier(){
   // Pro Kupon ein EIGENER Eintrag (nicht einer mit der Gesamtzahl) — so kann der Admin z.B. nur
   // 2-3 davon auf einmal abarbeiten (jeweils 1 Hinweis abziehen, dann einzeln abhaken) statt
   // gezwungen zu sein, immer die komplette Menge auf einmal zu bestätigen.
-  for(let i=0;i<couponsToCash;i++){
-    const entryId = "r" + Date.now() + "_" + i + "_" + Math.floor(Math.random()*10000);
-    try{
-      await cloudStore.setChild(SLOT_REDEMPTIONS_KEY, entryId, {name, coinsSpent:SLOT_COINS_PER_COUPON, couponsGained:1, ts:Date.now()});
-    }catch(e){ /* best effort — die Kupons selbst sind trotzdem schon sicher auf 0 gesetzt */ }
-  }
+  // Alle Einträge gleichzeitig schreiben (bei vielen Kupons sonst sehr langsam hintereinander).
+  const nowTs = Date.now();
+  await Promise.all(Array.from({length:couponsToCash}, (_, i)=>{
+    const entryId = "r" + nowTs + "_" + i + "_" + Math.floor(Math.random()*10000);
+    return cloudStore.setChild(SLOT_REDEMPTIONS_KEY, entryId, {name, coinsSpent:SLOT_COINS_PER_COUPON, couponsGained:1, ts:nowTs}).catch(()=>{ /* best effort — Kupons sind schon sicher auf 0 gesetzt */ });
+  }));
   slotCashierMsg = t("slotCashierConfirm");
   renderGameArea();
 }
@@ -10341,6 +10373,8 @@ const T = {
     slotConvertConfirm:"✓ Umgewandelt! Die Kupons warten jetzt bei dir, bis du zur Kasse gehst.",
     slotConvertConfirmPrompt:"{n} Jetons in 1 Kupon umwandeln? Sicher?",
     slotConvertBackBtn:"Kupons zurück in Jetons umwandeln", slotConvertBackConfirmPrompt:"1 Kupon zurück in Jetons umwandeln? Sicher?",
+    slotConvertAllBtn:"Alles umwandeln", slotConvertManyPrompt:"{n} Kupons für {c} Jetons umwandeln? ({r} Jetons bleiben übrig.) Sicher?", slotConvertManyConfirm:"✓ {n} Kupons umgewandelt! Sie warten jetzt bei dir, bis du zur Kasse gehst.",
+    slotConvertBackAllBtn:"Alle Kupons zurück in Jetons", slotConvertBackManyPrompt:"{n} Kupons zurück in {c} Jetons umwandeln? Sicher?",
     slotConvertBackConfirm:"✓ Zurückgewandelt! Die Jetons sind wieder bei dir.",
     slotCashierConfirm:"✓ Zur Kasse gebracht! Admin sieht das jetzt und zieht dir heute oder morgen die Hinweise ab.",
     slotRedemptionsAdminTitle:"Casino-Kupon-Einlösungen", slotRedemptionHandled:"Erledigt",
@@ -10689,6 +10723,8 @@ const T = {
     slotConvertConfirm:"✓ Çevrildi! Kuponlar şimdi sende bekliyor, kasaya götürene kadar.",
     slotConvertConfirmPrompt:"{n} jeton, 1 kupona çevrilsin mi? Emin misin?",
     slotConvertBackBtn:"Kuponları geri jetona çevir", slotConvertBackConfirmPrompt:"1 kupon geri jetona çevrilsin mi? Emin misin?",
+    slotConvertAllBtn:"Hepsini çevir", slotConvertManyPrompt:"{c} jeton karşılığında {n} kupon çevrilsin mi? ({r} jeton kalacak.) Emin misin?", slotConvertManyConfirm:"✓ {n} kupon çevrildi! Kasaya götürene kadar sende bekliyorlar.",
+    slotConvertBackAllBtn:"Tüm kuponları jetona çevir", slotConvertBackManyPrompt:"{n} kupon geri {c} jetona çevrilsin mi? Emin misin?",
     slotConvertBackConfirm:"✓ Geri çevrildi! Jetonlar tekrar sende.",
     slotCashierConfirm:"✓ Kasaya götürüldü! Admin artık bunu görüyor, bugün veya yarın ipucunu düşürecek.",
     slotRedemptionsAdminTitle:"Casino Kupon Çevirmeleri", slotRedemptionHandled:"Tamamlandı",
@@ -14567,7 +14603,7 @@ function openWordGameAdmin(){
   if(!checkClassPhotosPassword(input)){ alert(t("classPhotosWrongPassword")); return; }
   const overlay = document.getElementById("wordGameAdminOverlay");
   if(!overlay) return;
-  document.getElementById("wordGameAdminTitle").textContent = "⚙️ " + t("wordGameAdminTitle") + " [build 2026-10-06-a]";
+  document.getElementById("wordGameAdminTitle").textContent = "⚙️ " + t("wordGameAdminTitle") + " [build 2026-12-04-a]";
   overlay.style.display = "flex";
   wordGameAdminSelectedDate = null;
   loadWordGameAdminData();
