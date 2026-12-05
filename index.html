@@ -3267,7 +3267,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<div id="appVersionFooter" style="text-align:center;font-size:11.5px;color:var(--ink-soft);opacity:.75;padding:18px 0 28px;">Schulwegplan v4 · Version 2026-12-04-a</div>
+<div id="appVersionFooter" style="text-align:center;font-size:11.5px;color:var(--ink-soft);opacity:.75;padding:18px 0 28px;">Schulwegplan v4 · Version 2026-12-05-b</div>
 <script>
 // ---- Firebase-Anbindung: ersetzt Claudes Speicher, funktioniert ohne Konto für die Nutzer ----
 const firebaseConfig = {
@@ -11503,6 +11503,271 @@ function getRankTitle(count, titles, name){
 /* ---------------- Wortspiel (Buchstaben erraten, ohne Limit) ---------------- */
 const KIDS_QUIZ = [
   {
+    id: "lern_mathe",
+    color: "c-brick",
+    title: "🔢 Lernen: Rechnen (leicht)",
+    questions: [
+      {q:"Was ist 8 + 7?", a:"15"},
+      {q:"Was ist 20 − 6?", a:"14"},
+      {q:"Was ist 5 + 5 + 5?", a:"15"},
+      {q:"Was ist die Hälfte von 10?", a:"5"},
+      {q:"Was ist die Hälfte von 20?", a:"10"},
+      {q:"Was ist 2 × 6?", a:"12"},
+      {q:"Was ist 5 × 3?", a:"15"},
+      {q:"Was ist 10 × 4?", a:"40"},
+      {q:"Wie viele Ecken hat ein Dreieck und wie viele ein Viereck?", a:"3 Ecken und 4 Ecken"},
+      {q:"Welche Zahl kommt danach: 2, 4, 6, 8, ...?", a:"10 — immer plus 2"},
+      {q:"Welche Zahl kommt danach: 5, 10, 15, 20, ...?", a:"25 — immer plus 5"},
+      {q:"Du hast 10 Euro und kaufst ein Eis für 2 Euro. Wie viel bleibt?", a:"8 Euro"},
+      {q:"Was ist größer: 47 oder 74?", a:"74"},
+      {q:"Wie viele Zehner hat die Zahl 50?", a:"5 Zehner"},
+      {q:"Wie viele Beine haben 3 Hunde zusammen?", a:"12 (3 × 4)"}
+    ]
+  },
+  {
+    id: "lern_uhr",
+    color: "c-violet",
+    title: "⏰ Lernen: Uhr & Zeit",
+    questions: [
+      {q:"Wie viele Tage hat eine Woche? Nenne sie!", a:"7: Montag, Dienstag, Mittwoch, Donnerstag, Freitag, Samstag, Sonntag"},
+      {q:"Wie viele Monate hat ein Jahr? Nenne sie!", a:"12: Jänner, Februar, März, April, Mai, Juni, Juli, August, September, Oktober, November, Dezember"},
+      {q:"Wie viele Minuten hat eine Stunde?", a:"60 Minuten"},
+      {q:"Wie viele Stunden hat ein Tag?", a:"24 Stunden"},
+      {q:"Welcher Tag kommt nach Mittwoch? Und vor Freitag?", a:"Donnerstag. Der Donnerstag kommt vor dem Freitag."},
+      {q:"Welcher Monat kommt nach Mai? Und vor Dezember?", a:"Juni. Und November."},
+      {q:"Welche Jahreszeit kommt nach dem Winter?", a:"Der Frühling"},
+      {q:"Welcher Zeiger ist kürzer: der Stundenzeiger oder der Minutenzeiger?", a:"Der Stundenzeiger"},
+      {q:"Wie spät ist es, wenn der kleine Zeiger auf 3 und der große auf 12 steht?", a:"3 Uhr"},
+      {q:"Welcher Tag war gestern, wenn heute Dienstag ist?", a:"Montag"},
+      {q:"Was macht man morgens, was abends? Nenne je zwei Sachen!", a:"Morgens: aufstehen, Zähne putzen, frühstücken. Abends: Abendessen, Pyjama anziehen, schlafen gehen."}
+    ]
+  },
+  {
+    id: "lern_orte",
+    color: "c-blue",
+    title: "🌍 Lernen: Länder & Orte (leicht)",
+    questions: [
+      {q:"Wie heißt die Hauptstadt von Österreich?", a:"Wien"},
+      {q:"Wie heißt die Hauptstadt von Deutschland?", a:"Berlin"},
+      {q:"Wie heißt die Hauptstadt der Türkei?", a:"Ankara"},
+      {q:"In welchem Land wohnen wir?", a:"In Österreich"},
+      {q:"Wie heißen die Farben der österreichischen Flagge?", a:"Rot, Weiß, Rot"},
+      {q:"Wie heißen die Farben der türkischen Flagge?", a:"Rot und Weiß (mit Halbmond und Stern)"},
+      {q:"Wie heißt der Fluss, der durch Wien fließt?", a:"Die Donau"},
+      {q:"Wie heißt der höchste Berg Österreichs?", a:"Der Großglockner"},
+      {q:"Wie heißt die größte Stadt der Türkei?", a:"Istanbul"},
+      {q:"Welche Sprache sprechen die Menschen in Deutschland? Und in Frankreich?", a:"Deutsch. Französisch."},
+      {q:"Wie heißt der Kontinent, auf dem Österreich liegt?", a:"Europa"},
+      {q:"Wo ist es heißer: am Nordpol oder in Afrika?", a:"In Afrika — am Nordpol ist es eiskalt."},
+      {q:"Welche Farbe hat das Meer meistens?", a:"Blau"}
+    ]
+  },
+  {
+    id: "lern_koerper",
+    color: "c-pink",
+    title: "🫀 Lernen: Mein Körper (leicht)",
+    questions: [
+      {q:"Was macht das Herz?", a:"Es pumpt das Blut durch den Körper."},
+      {q:"Womit atmen wir?", a:"Mit der Lunge — durch Nase oder Mund."},
+      {q:"Wie viele Finger hast du an beiden Händen zusammen?", a:"10"},
+      {q:"Welche fünf Sinne haben wir?", a:"Sehen, Hören, Riechen, Schmecken, Fühlen"},
+      {q:"Womit hören wir und womit riechen wir?", a:"Mit den Ohren und mit der Nase"},
+      {q:"Was machen die Zähne?", a:"Sie zerkleinern das Essen."},
+      {q:"Wie oft sollte man am Tag Zähne putzen?", a:"Zweimal: morgens und abends"},
+      {q:"Warum waschen wir uns die Hände vor dem Essen?", a:"Damit keine Bakterien (Keime) in den Mund kommen."},
+      {q:"Was brauchen unsere Knochen, damit sie stark werden?", a:"Milch, Käse, Bewegung und Calcium"},
+      {q:"Warum müssen wir schlafen?", a:"Damit der Körper sich ausruht und wir wieder Kraft bekommen."},
+      {q:"Was machen wir mit dem Gehirn?", a:"Wir denken, lernen und merken uns Sachen."},
+      {q:"Wie viele Zähne hat ein Erwachsener ungefähr?", a:"32"}
+    ]
+  },
+  {
+    id: "lern_weltraum",
+    color: "c-violet",
+    title: "🪐 Lernen: Sonne, Mond & Erde (leicht)",
+    questions: [
+      {q:"Wie heißt der Stern, der uns Licht und Wärme gibt?", a:"Die Sonne"},
+      {q:"Wie heißt unser Planet?", a:"Erde"},
+      {q:"Was ist der Mond?", a:"Er kreist um die Erde. Er leuchtet nicht selbst, er spiegelt das Licht der Sonne."},
+      {q:"Wann sehen wir die Sonne und wann den Mond?", a:"Die Sonne am Tag, den Mond meistens in der Nacht (manchmal auch am Tag)."},
+      {q:"Welcher Planet ist rot?", a:"Der Mars"},
+      {q:"Welcher Planet hat Ringe?", a:"Saturn"},
+      {q:"Wie viele Planeten hat unser Sonnensystem?", a:"8"},
+      {q:"Wie heißen Menschen, die ins Weltall fliegen?", a:"Astronauten"},
+      {q:"Was ist eine Rakete?", a:"Ein Fahrzeug, das in den Weltraum fliegt."},
+      {q:"Wo ist es dunkel: im Weltall oder in der Sonne?", a:"Im Weltall ist es dunkel."},
+      {q:"Wie viele Jahreszeiten gibt es? Nenne sie!", a:"4: Frühling, Sommer, Herbst, Winter"}
+    ]
+  },
+  {
+    id: "lern_natur",
+    color: "c-teal",
+    title: "🔬 Lernen: Natur & Wetter (leicht)",
+    questions: [
+      {q:"Was brauchen Pflanzen zum Wachsen?", a:"Wasser, Licht, Luft und Erde"},
+      {q:"Wie nennt man Wasser, wenn es gefroren ist?", a:"Eis"},
+      {q:"Wie nennt man Wasser, wenn es heiß wird und aufsteigt?", a:"Wasserdampf"},
+      {q:"Wie nennt man es, wenn Wasser aus den Wolken fällt?", a:"Regen — oder Schnee und Hagel, wenn es kalt ist"},
+      {q:"Was sehen wir, wenn die Sonne scheint und es regnet?", a:"Einen Regenbogen"},
+      {q:"Wie viele Farben hat der Regenbogen? Nenne einige!", a:"7: Rot, Orange, Gelb, Grün, Blau, Indigo, Violett"},
+      {q:"Warum verlieren Bäume im Herbst ihre Blätter?", a:"Damit sie im Winter weniger Kraft brauchen."},
+      {q:"Was kommt zuerst: der Blitz oder der Donner?", a:"Der Blitz — Licht ist schneller als Schall."},
+      {q:"Was macht ein Magnet?", a:"Er zieht Eisen an."},
+      {q:"Wo ist es kälter: im Sommer oder im Winter?", a:"Im Winter"},
+      {q:"Was wird aus einer Raupe?", a:"Ein Schmetterling"},
+      {q:"Was wird aus einem Samen?", a:"Eine Pflanze"},
+      {q:"Was wird aus einer Kaulquappe?", a:"Ein Frosch"}
+    ]
+  },
+  {
+    id: "lern_tiere",
+    color: "c-amber",
+    title: "🦉 Lernen: Tiere (leicht)",
+    questions: [
+      {q:"Was ist ein Säugetier? Nenne zwei Beispiele!", a:"Ein Tier, dessen Baby bei der Mama Milch trinkt, z. B. Kuh, Hund, Katze, Delfin."},
+      {q:"Ist ein Wal ein Fisch?", a:"Nein, ein Säugetier — er atmet Luft."},
+      {q:"Wie atmen Fische?", a:"Mit Kiemen im Wasser"},
+      {q:"Welche Tiere legen Eier?", a:"Vögel, Schildkröten, Fische, Frösche, Schlangen"},
+      {q:"Was frisst ein Pflanzenfresser? Nenne ein Beispiel!", a:"Gras, Blätter, Früchte — z. B. Kuh, Hase, Elefant."},
+      {q:"Was frisst ein Fleischfresser? Nenne ein Beispiel!", a:"Andere Tiere — z. B. Löwe, Wolf, Adler."},
+      {q:"Wie viele Beine hat ein Insekt und wie viele eine Spinne?", a:"Insekt: 6. Spinne: 8."},
+      {q:"Was machen Zugvögel im Winter?", a:"Sie fliegen in den warmen Süden."},
+      {q:"Was macht ein Igel im Winter?", a:"Er hält Winterschlaf."},
+      {q:"Wer macht Honig?", a:"Die Bienen"},
+      {q:"Wie heißt das Baby von Kuh, Pferd und Schaf?", a:"Kalb, Fohlen, Lamm"},
+      {q:"Welches Tier ist das größte an Land?", a:"Der Elefant"},
+      {q:"Welches Tier ist das schnellste an Land?", a:"Der Gepard"},
+      {q:"Wie nennt man Tiere, die nachts wach sind?", a:"Nachtaktiv, z. B. Eule, Fledermaus"}
+    ]
+  },
+  {
+    id: "lern_sprache",
+    color: "c-violet",
+    title: "🔤 Lernen: Wörter & Sprache (leicht)",
+    questions: [
+      {q:"Wie viele Buchstaben hat das Alphabet?", a:"26"},
+      {q:"Welche Buchstaben sind Vokale (Selbstlaute)?", a:"A, E, I, O, U"},
+      {q:"Wie heißt die Mehrzahl von Hund, Haus und Kind?", a:"Hunde, Häuser, Kinder"},
+      {q:"Was ist das Gegenteil von groß, heiß und schnell?", a:"klein, kalt, langsam"},
+      {q:"Welches Wort reimt sich auf Haus?", a:"Maus, Laus, raus, Strauß"},
+      {q:"Wie viele Silben hat 'Schmetterling'?", a:"3: Schmet-ter-ling"},
+      {q:"Was ist ein Nomen? Nenne drei Beispiele!", a:"Ein Namenwort für Menschen, Tiere und Dinge, z. B. Hund, Tisch, Mama. Man schreibt es groß."},
+      {q:"Was ist ein Verb? Nenne drei Beispiele!", a:"Ein Tunwort, z. B. laufen, essen, schlafen."},
+      {q:"Wie sagt man auf Türkisch: Wasser, Buch, Katze?", a:"su, kitap, kedi"},
+      {q:"Wie sagt man auf Englisch: Hund, Katze, Haus?", a:"dog, cat, house"},
+      {q:"Zähle auf Englisch von 1 bis 5!", a:"one, two, three, four, five"},
+      {q:"Wie heißen die Farben auf Englisch: rot, blau, gelb?", a:"red, blue, yellow"},
+      {q:"Aus welchen Wörtern besteht 'Schulbuch'?", a:"Schule + Buch"}
+    ]
+  },
+  {
+    id: "lern_logik",
+    color: "c-brick",
+    title: "🧩 Lernen: Knobeln (leicht)",
+    questions: [
+      {q:"Was ist schwerer: ein Kilo Federn oder ein Kilo Steine?", a:"Beides gleich schwer — ein Kilo ist ein Kilo."},
+      {q:"Was hat Zähne, beißt aber nicht?", a:"Ein Kamm"},
+      {q:"Was hat Räder, aber kann nicht alleine fahren?", a:"Ein Fahrrad, ein Kinderwagen oder ein Koffer"},
+      {q:"Was gehört nicht dazu: Apfel, Birne, Banane, Gabel?", a:"Die Gabel — alles andere ist Obst."},
+      {q:"Was gehört nicht dazu: Hund, Katze, Auto, Pferd?", a:"Das Auto — alles andere sind Tiere."},
+      {q:"Welche Form hat ein Ball? Welche ein Würfel?", a:"Ein Ball ist eine Kugel, ein Würfel ist eckig."},
+      {q:"Du hast 3 Äpfel und isst 1 auf. Wie viele hast du noch?", a:"2"},
+      {q:"Welche Zahl fehlt: 1, 2, 3, _, 5?", a:"4"},
+      {q:"Welche Farbe entsteht, wenn man Gelb und Blau mischt?", a:"Grün"},
+      {q:"Welche Farbe entsteht, wenn man Rot und Gelb mischt?", a:"Orange"},
+      {q:"Welche Farbe entsteht, wenn man Rot und Blau mischt?", a:"Lila"},
+      {q:"Was kommt als Nächstes: Montag, Dienstag, Mittwoch, ...?", a:"Donnerstag"},
+      {q:"Wenn heute Freitag ist, welcher Tag ist übermorgen?", a:"Sonntag"}
+    ]
+  },
+  {
+    id: "lern_sicherheit",
+    color: "c-pink",
+    title: "🚸 Lernen: Sicherheit & Verkehr (leicht)",
+    questions: [
+      {q:"Welche Farbe hat die Ampel, wenn man gehen darf?", a:"Grün"},
+      {q:"Was bedeutet die rote Ampel?", a:"Stehen bleiben"},
+      {q:"Was machst du, bevor du über die Straße gehst?", a:"Stehen bleiben, links und rechts schauen und hören."},
+      {q:"Wo überquert man am besten die Straße?", a:"Beim Zebrastreifen (Schutzweg) oder bei der Ampel."},
+      {q:"Welche Telefonnummer ruft man bei Feuer an?", a:"122 (Feuerwehr) oder 112"},
+      {q:"Welche Telefonnummer ruft man, wenn jemand schwer verletzt ist?", a:"144 (Rettung) oder 112"},
+      {q:"Welche Nummer ruft man bei Gefahr oder bei der Polizei?", a:"133 (Polizei) oder 112"},
+      {q:"Wozu trägt man einen Fahrradhelm?", a:"Damit der Kopf geschützt ist, wenn man hinfällt."},
+      {q:"Wozu schnallt man sich im Auto an?", a:"Damit man bei einer Bremsung gut festgehalten wird."},
+      {q:"Du verlierst Mama und Papa im Geschäft. Was machst du?", a:"Stehen bleiben und einen Erwachsenen vom Geschäft oder die Kassa fragen."},
+      {q:"Ein Fremder will, dass du mitgehst. Was machst du?", a:"Laut 'Nein' sagen, weglaufen und einen Erwachsenen suchen."},
+      {q:"Was darfst du Fremden nicht sagen?", a:"Wo du wohnst, deine Telefonnummer und wann niemand zuhause ist."}
+    ]
+  },
+  {
+    id: "lern_geld",
+    color: "c-amber",
+    title: "💶 Lernen: Geld (leicht)",
+    questions: [
+      {q:"Wie viele Cent hat 1 Euro?", a:"100 Cent"},
+      {q:"Wie heißt unser Geld?", a:"Euro und Cent"},
+      {q:"Was ist mehr: 50 Cent oder 1 Euro?", a:"1 Euro"},
+      {q:"Zwei 50-Cent-Münzen sind wie viel?", a:"1 Euro"},
+      {q:"Du kaufst etwas für 3 Euro und gibst 5 Euro. Wie viel Rückgeld bekommst du?", a:"2 Euro"},
+      {q:"Wo kauft man Brot und Semmeln?", a:"Beim Bäcker oder im Supermarkt"},
+      {q:"Wo bekommt man Medikamente?", a:"In der Apotheke"},
+      {q:"Wofür bekommen Erwachsene Geld?", a:"Für ihre Arbeit"},
+      {q:"Was ist Sparen?", a:"Geld zurücklegen und nicht gleich ausgeben, um später etwas zu kaufen."},
+      {q:"Welches Geld hat die Türkei?", a:"Die Lira"}
+    ]
+  },
+  {
+    id: "lern_essen",
+    color: "c-teal",
+    title: "🥦 Lernen: Essen & Gesundheit (leicht)",
+    questions: [
+      {q:"Aus was macht man Brot?", a:"Aus Mehl, Wasser, Hefe und Salz"},
+      {q:"Woher kommt die Milch?", a:"Von Kühen, Ziegen und Schafen"},
+      {q:"Woher kommt der Honig?", a:"Von den Bienen"},
+      {q:"Woher kommen Eier?", a:"Von Hühnern"},
+      {q:"Was ist gesund: Apfel oder Gummibärchen?", a:"Der Apfel"},
+      {q:"Welches Essen kommt vom Feld: Kartoffel oder Wurst?", a:"Die Kartoffel"},
+      {q:"Was ist Obst, was ist Gemüse: Banane, Karotte, Birne, Gurke?", a:"Obst: Banane, Birne. Gemüse: Karotte, Gurke."},
+      {q:"Was soll man am meisten trinken?", a:"Wasser"},
+      {q:"Warum soll man nicht zu viel Süßes essen?", a:"Es macht Löcher in die Zähne."},
+      {q:"Warum frühstückt man?", a:"Damit man Kraft für den Tag hat."},
+      {q:"Aus was macht man Käse und Butter?", a:"Aus Milch"}
+    ]
+  },
+  {
+    id: "lern_bauwerke",
+    color: "c-blue",
+    title: "🗼 Lernen: Berühmte Orte (leicht)",
+    questions: [
+      {q:"In welcher Stadt steht der Eiffelturm?", a:"In Paris"},
+      {q:"Wo stehen die großen Pyramiden?", a:"In Ägypten"},
+      {q:"Wo steht das Schloss Schönbrunn?", a:"In Wien"},
+      {q:"Wo steht der Big Ben?", a:"In London"},
+      {q:"Wo steht die Freiheitsstatue?", a:"In New York (USA)"},
+      {q:"In welcher Stadt gibt es die Hagia Sophia und die Blaue Moschee?", a:"In Istanbul"},
+      {q:"In welcher Stadt steht der Stephansdom?", a:"In Wien"},
+      {q:"Wo steht der Schiefe Turm von Pisa?", a:"In Italien"},
+      {q:"Wo liegt die Wüste Sahara?", a:"In Afrika"},
+      {q:"Wo leben Pinguine und Eisbären?", a:"Pinguine am Südpol, Eisbären am Nordpol."}
+    ]
+  },
+  {
+    id: "lern_musik",
+    color: "c-pink",
+    title: "🎼 Lernen: Musik & Farben (leicht)",
+    questions: [
+      {q:"Welche Instrumente kennst du? Nenne drei!", a:"Z. B. Klavier, Gitarre, Geige, Flöte, Trompete, Schlagzeug"},
+      {q:"Welches Instrument hat Tasten?", a:"Das Klavier"},
+      {q:"Welches Instrument spielt man mit dem Mund?", a:"Flöte, Trompete, Mundharmonika"},
+      {q:"Welches Instrument schlägt man?", a:"Trommel, Schlagzeug, Pauke"},
+      {q:"Wie viele Saiten hat eine Geige?", a:"4"},
+      {q:"Wie heißen die Grundfarben?", a:"Rot, Gelb, Blau"},
+      {q:"Welche Farbe hat eine Banane, ein Frosch und der Himmel?", a:"Gelb, grün, blau"},
+      {q:"Wie nennt man einen Menschen, der Bilder malt?", a:"Maler oder Malerin (Künstler)"},
+      {q:"Wie nennt man einen Menschen, der Lieder singt?", a:"Sänger oder Sängerin"}
+    ]
+  },
+  {
     id: "tiere1",
     color: "c-teal",
     title: "🐾 Tiere: Lebensraum & Eigenschaften",
@@ -11625,7 +11890,9 @@ const KIDS_QUIZ = [
       {q:"Wie viele Beine hat ein Insekt?", a:"Sechs."},
       {q:"Was ist der größte Planet in unserem Sonnensystem?", a:"Jupiter."},
       {q:"Warum frieren wir im Winter?", a:"Weil die Sonne flacher steht und weniger Wärme zur Erde kommt."},
-      {q:"Was ist der Unterschied zwischen Ebbe und Flut?", a:"Bei Ebbe zieht sich das Meer zurück, bei Flut kommt es wieder — das macht der Mond mit seiner Anziehungskraft."}
+      {q:"Was ist der Unterschied zwischen Ebbe und Flut?", a:"Bei Ebbe zieht sich das Meer zurück, bei Flut kommt es wieder — das macht der Mond mit seiner Anziehungskraft."},
+      {q:"Was brauchen Pflanzen, damit sie nicht vertrocknen?", a:"Wasser"},
+      {q:"Wie heißen die vier Jahreszeiten?", a:"Frühling, Sommer, Herbst, Winter"}
     ]
   },
   {
@@ -11927,7 +12194,9 @@ const KIDS_QUIZ = [
       {q:"Warum starben die Dinos aus?", a:"Durch einen riesigen Meteoriteneinschlag"},
       {q:"Welcher Planet hat auffällige Ringe?", a:"Saturn"},
       {q:"Welcher Planet ist der Sonne am nächsten?", a:"Merkur"},
-      {q:"Was ist eine Sternschnuppe wirklich?", a:"Ein kleines Stück Gestein oder Staub, das aufleuchtet"}
+      {q:"Was ist eine Sternschnuppe wirklich?", a:"Ein kleines Stück Gestein oder Staub, das aufleuchtet"},
+      {q:"Auf welchem Planeten leben wir?", a:"Auf der Erde"},
+      {q:"Warum ist es nachts dunkel?", a:"Weil sich unsere Seite der Erde von der Sonne wegdreht."}
     ]
   },
   {
@@ -12193,7 +12462,11 @@ const KIDS_QUIZ = [
       {q:"Ein Schmetterling schmeckt mit seinen Füßen. Richtig oder falsch?", a:"Richtig"},
       {q:"Haie haben Knochen wie Menschen. Richtig oder falsch?", a:"Falsch — ihr Skelett besteht aus Knorpel"},
       {q:"Ein Ei kann in Salzwasser schwimmen. Richtig oder falsch?", a:"Richtig"},
-      {q:"Ein Seestern hat ein Gehirn wie ein Mensch. Richtig oder falsch?", a:"Falsch"}
+      {q:"Ein Seestern hat ein Gehirn wie ein Mensch. Richtig oder falsch?", a:"Falsch"},
+      {q:"Der Mond ist eine Sonne. Richtig oder falsch?", a:"Falsch — der Mond ist kein Stern. Er spiegelt das Sonnenlicht."},
+      {q:"Ein Wal ist ein Fisch. Richtig oder falsch?", a:"Falsch — ein Wal ist ein Säugetier."},
+      {q:"Eis ist gefrorenes Wasser. Richtig oder falsch?", a:"Richtig"},
+      {q:"Spinnen haben 6 Beine. Richtig oder falsch?", a:"Falsch — Spinnen haben 8 Beine."}
     ]
   },
   {
@@ -13066,7 +13339,10 @@ const KIDS_QUIZ = [
       {q:"Warum fällt ein Ball wieder nach unten?", a:"Wegen der Schwerkraft"},
       {q:"Was macht ein Magnet mit Eisen?", a:"Er zieht es an"},
       {q:"Was macht ein Spiegel?", a:"Er wirft Licht zurück und zeigt ein Spiegelbild"},
-      {q:"Warum schwimmt Holz meistens?", a:"Es ist leichter als Wasser"}
+      {q:"Warum schwimmt Holz meistens?", a:"Es ist leichter als Wasser"},
+      {q:"Was passiert mit einem Eiswürfel in der Sonne?", a:"Er schmilzt und wird zu Wasser."},
+      {q:"Was ist schwerer: ein Stein oder eine Feder?", a:"Der Stein"},
+      {q:"Was macht ein Echo?", a:"Der Schall kommt von einer Wand zurück, man hört sich noch einmal."}
     ]
   },
   {
@@ -13296,7 +13572,10 @@ const KIDS_QUIZ = [
       {q:"Wie viele Finger haben 3 Kinder zusammen?", a:"30"},
       {q:"Welche Zahlen kannst du mit 2 Würfeln würfeln?", a:"2 bis 12"},
       {q:"Du hast 10 Euro und kaufst etwas für 4 Euro. Wie viel bleibt?", a:"6 Euro"},
-      {q:"Ein Fahrrad hat 2 Räder. Wie viele Räder haben 3 Fahrräder?", a:"6"}
+      {q:"Ein Fahrrad hat 2 Räder. Wie viele Räder haben 3 Fahrräder?", a:"6"},
+      {q:"Wie viele Tage hat eine Woche und wie viele zwei Wochen?", a:"7 und 14"},
+      {q:"Wie viele Zehner passen in 100?", a:"10"},
+      {q:"Wie viele Ohren haben 5 Kinder zusammen?", a:"10"}
     ]
   },
   {
@@ -14603,7 +14882,7 @@ function openWordGameAdmin(){
   if(!checkClassPhotosPassword(input)){ alert(t("classPhotosWrongPassword")); return; }
   const overlay = document.getElementById("wordGameAdminOverlay");
   if(!overlay) return;
-  document.getElementById("wordGameAdminTitle").textContent = "⚙️ " + t("wordGameAdminTitle") + " [build 2026-12-04-a]";
+  document.getElementById("wordGameAdminTitle").textContent = "⚙️ " + t("wordGameAdminTitle") + " [build 2026-12-05-b]";
   overlay.style.display = "flex";
   wordGameAdminSelectedDate = null;
   loadWordGameAdminData();
