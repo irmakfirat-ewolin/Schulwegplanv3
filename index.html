@@ -506,6 +506,8 @@
     border:none;
     font-family:inherit;
   }
+  .day-status-chip.chip-big{ font-size:16px; font-weight:800; padding:7px 14px; }
+  #readyTime{ font-size:20px; font-weight:800; padding:11px 12px; }
   button.day-status-chip{ cursor:pointer; }
   button.day-status-chip:active{ opacity:0.75; }
   .day-status-chip .dot{
@@ -3267,7 +3269,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<div id="appVersionFooter" style="text-align:center;font-size:11.5px;color:var(--ink-soft);opacity:.75;padding:18px 0 28px;">Schulwegplan v4 · Version 2026-12-05-b</div>
+<div id="appVersionFooter" style="text-align:center;font-size:11.5px;color:var(--ink-soft);opacity:.75;padding:18px 0 28px;">Schulwegplan v4 · Version 2026-12-09-a</div>
 <script>
 // ---- Firebase-Anbindung: ersetzt Claudes Speicher, funktioniert ohne Konto für die Nutzer ----
 const firebaseConfig = {
@@ -9086,8 +9088,8 @@ function refreshStatusChips(){
   if(!row) return;
   const chips = dayStatusChips(currentDay);
   row.innerHTML = chips.map(c=>c.key
-    ? `<button type="button" class="day-status-chip tone-${c.tone} chip-jump" data-key="${c.key}"><span class="dot"></span>${escapeHtml(c.text)}</button>`
-    : `<span class="day-status-chip tone-${c.tone}"><span class="dot"></span>${escapeHtml(c.text)}</span>`
+    ? `<button type="button" class="day-status-chip tone-${c.tone} ${c.cls||""} chip-jump" data-key="${c.key}"><span class="dot"></span>${escapeHtml(c.text)}</button>`
+    : `<span class="day-status-chip tone-${c.tone} ${c.cls||""}"><span class="dot"></span>${escapeHtml(c.text)}</span>`
   ).join("");
   row.querySelectorAll(".chip-jump").forEach(btn=>{
     btn.onclick = ()=> jumpToChipTarget(btn.dataset.key);
@@ -9162,6 +9164,9 @@ function dayStatusChips(day){
   const selfTravel = day.readiness.child==="nezir" && day.readiness.transport;
   if(!day.bring.manualSplit && (!day.readiness.child || (!day.readiness.time && !selfTravel))){
     chips.push({text:t("bereitFehlt"), tone:"warn"});
+  }else if(!day.bring.manualSplit && day.readiness.child && day.readiness.time && !selfTravel){
+    const kidName = day.readiness.child==="eflin" ? "Eflin" : "Nezir";
+    chips.push({text:"⏰ "+t("treffChip")+" ("+kidName+"): "+day.readiness.time+(LANG==="tr" ? "" : " Uhr"), tone:"ok", cls:"chip-big"});
   }
   if(selfTravel){
     chips.push({text: day.readiness.transport==="bike" ? t("transportStatusBike") : t("transportStatusScooter"), tone:"alert"});
@@ -9414,8 +9419,8 @@ function renderDay(){
     <div class="day-status-wrap">
       <div class="day-status-row" id="dayStatusRow">
         ${chips.map(c=>c.key
-          ? `<button type="button" class="day-status-chip tone-${c.tone} chip-jump" data-key="${c.key}"><span class="dot"></span>${escapeHtml(c.text)}</button>`
-          : `<span class="day-status-chip tone-${c.tone}"><span class="dot"></span>${escapeHtml(c.text)}</span>`
+          ? `<button type="button" class="day-status-chip tone-${c.tone} ${c.cls||""} chip-jump" data-key="${c.key}"><span class="dot"></span>${escapeHtml(c.text)}</button>`
+          : `<span class="day-status-chip tone-${c.tone} ${c.cls||""}"><span class="dot"></span>${escapeHtml(c.text)}</span>`
         ).join("")}
       </div>
       <button type="button" class="quick-jump-btn" id="quickJumpBtn" title="${t('quickJumpTitle')}">🧭</button>
@@ -10250,7 +10255,7 @@ const T = {
     weatherDetail:"🌤️ Wetter im Detail", weatherUnavailable:"Wetter nicht verfügbar", weatherLoading:"Wetter wird geladen…",
     weatherDistrictLabel:"Bezirk:", weatherLiveNote:"📡 Live-Daten von Open-Meteo — aktualisiert sich automatisch alle 15 Minuten.",
     pollenTitle:"Pollenflug heute", pollenNone:"Aktuell keine nennenswerte Pollenbelastung.", pollenNoData:"keine Daten (außerhalb der Saison)",
-    bringerFehlt:"Bringer fehlt", holerFehlt:"Abholer fehlt", bringt:"Bringt", holtAb:"Holt ab",
+    bringerFehlt:"Bringer fehlt", holerFehlt:"Abholer fehlt", bringt:"Bringt", holtAb:"Holt ab", treffChip:"Treffzeit",
     bereitFehlt:"Bereitschaftszeit fehlt", ausnahmeBeachten:"Ausnahme beachten!", terminVorhanden:"Schultermin vorhanden",
     hinweisVorhanden:"Hinweis vorhanden", duaBeachten:"Dua Abholung beachten", duaBringBeachten:"Dua Bringen beachten", duaHinweisVorhanden:"Dua-Hinweis vorhanden", elternHinzugefuegt:"Eltern Arbeitszeit hinzugefügt",
     kurstagEflin:"💃 Kurstag Eflin", kurstagNezir:"🏀 Kurstag Nezir", otherPickupLocation:"Abholung anderer Standort", otherPickupWarning:"⚠️ Abholung anderer Standort", openInMaps:"Auf Karte anzeigen",
@@ -10600,7 +10605,7 @@ const T = {
     weatherDetail:"🌤️ Hava Durumu Detayları", weatherUnavailable:"Hava durumu şu anda kullanılamıyor", weatherLoading:"Hava durumu yükleniyor…",
     weatherDistrictLabel:"Bölge:", weatherLiveNote:"📡 Open-Meteo'dan canlı veriler — her 15 dakikada otomatik güncellenir.",
     pollenTitle:"Bugünkü Polen Durumu", pollenNone:"Şu anda önemli bir polen yükü yok.", pollenNoData:"veri yok (sezon dışı)",
-    bringerFehlt:"Götüren eksik", holerFehlt:"Alan eksik", bringt:"Götürüyor", holtAb:"Alıyor",
+    bringerFehlt:"Götüren eksik", holerFehlt:"Alan eksik", bringt:"Götürüyor", holtAb:"Alıyor", treffChip:"Buluşma",
     bereitFehlt:"Hazır olma saati eksik", ausnahmeBeachten:"İstisnaya dikkat!", terminVorhanden:"Okul randevusu var",
     hinweisVorhanden:"Not var", duaBeachten:"Dua alımına dikkat", duaBringBeachten:"Dua'yı götürmeye dikkat", duaHinweisVorhanden:"Dua notu var", elternHinzugefuegt:"Ebeveyn çalışma saati eklendi",
     kurstagEflin:"💃 Eflin'in kurs günü", kurstagNezir:"🏀 Nezir'in kurs günü", otherPickupLocation:"Farklı yerden alım", otherPickupWarning:"⚠️ Farklı yerden alım", openInMaps:"Haritada göster",
@@ -14882,7 +14887,7 @@ function openWordGameAdmin(){
   if(!checkClassPhotosPassword(input)){ alert(t("classPhotosWrongPassword")); return; }
   const overlay = document.getElementById("wordGameAdminOverlay");
   if(!overlay) return;
-  document.getElementById("wordGameAdminTitle").textContent = "⚙️ " + t("wordGameAdminTitle") + " [build 2026-12-05-b]";
+  document.getElementById("wordGameAdminTitle").textContent = "⚙️ " + t("wordGameAdminTitle") + " [build 2026-12-09-a]";
   overlay.style.display = "flex";
   wordGameAdminSelectedDate = null;
   loadWordGameAdminData();
